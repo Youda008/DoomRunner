@@ -86,7 +86,9 @@ bool isWAD( const QFileInfo & file )
 bool isZip( const QFileInfo & file )
 {
 	// for such small number of items, linear search is probably faster
-	return zipSuffixes.contains( file.suffix().toLower() );
+	// 'ipk3' is a zip packaged as an IWAD, 'ipk7' is a 7z container and is not a zip
+	const QString suffix = file.suffix().toLower();
+	return zipSuffixes.contains( suffix ) || suffix == "ipk3";
 }
 
 bool canBeIWAD( const QFileInfo & file )

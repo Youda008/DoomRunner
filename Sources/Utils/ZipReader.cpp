@@ -51,15 +51,18 @@ UncertainFileContent LoggingZipReader::readOneOfFilesInsideZip( const QStringLis
 	auto zipFileGuard = autoClosable( zipFile, unzClose );
 
 	// find one of innerFileNames
+	// file names inside a zip are case sensitive, but Doom files are commonly stored in lower case
+	// (eg. WadSmoosh writes "mapinfo.txt"), so the case insensitive comparison (2) is used
 	QString foundInnerFileName;
 	for (const QString & innerFileName : innerFileNames)
 	{
-		if (unzLocateFile( zipFile, innerFileName.toUtf8().constData(), 0 ) == UNZ_OK)
+		if (unzLocateFile( zipFile, innerFileName.toUtf8().constData(), 2 ) == UNZ_OK)
 		{
 			foundInnerFileName = innerFileName;
 			break;
 		}
 	}
+
 	if (foundInnerFileName.isNull())
 	{
 		logDebug() << "Couldn't find "<<innerFileNames<<" within "<<_filePath;
